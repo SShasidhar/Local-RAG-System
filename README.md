@@ -20,7 +20,7 @@ A private, local Retrieval-Augmented Generation (RAG) system built with **FastAP
 
 ### 1. Clone the Repository
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/SShasidhar/Local-RAG-System
 cd shashi-Rag_antigravity
 ```
 
