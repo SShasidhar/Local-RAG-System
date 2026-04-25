@@ -1,0 +1,12 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Local Data (ChromaDB)
+backend/chroma_db/
+backend_error.log
+
+# OS
+.DS_Store
+Thumbs.db

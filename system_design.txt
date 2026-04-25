@@ -1,0 +1,55 @@
+System Design: Personal RAG System (Decoupled Full-Stack Architecture)
+
+1. OVERVIEW
+This application is a privacy-first, 100% local Retrieval-Augmented Generation (RAG) system. It allows you to build a personal knowledge base by uploading documents (PDFs/TXT), which are then indexed into a local vector database. You can interact with this knowledge base through a web-based chat interface powered by Ollama (Gemma model).
+
+The system is split into a robust FastAPI backend and two dedicated Vanilla JavaScript frontends (User and Admin) to ensure clear separation of concerns.
+
+2. ARCHITECTURE & COMPONENT DETAILS
+
+A. Backend Core Structure (backend/src/)
+----------------------------------------
+The core intelligence lives in a modular Python structure:
+
+- config.py:
+  * Purpose: Centralized settings.
+  * Micro-tasks: Defines LLM name (gemma4), Embedding model (nomic-embed-text), and splitting parameters (1000 chunk size).
+
+- document_processor.py:
+  * Purpose: Text extraction and chunking.
+  * Micro-tasks: Uses PyPDFLoader and TextLoader. Implements RecursiveCharacterTextSplitter to ensure the LLM stays within its context window.
+
+- vector_store.py (using langchain-chroma):
+  * Purpose: Mathematical indexing of your documents.
+  * Micro-tasks: Converts text to numbers (embeddings) and saves them to a permanent local folder (`chroma_db`). It automatically handles data persistence across reboots.
+
+- rag_chain.py (using LCEL):
+  * Purpose: The RAG "Brain."
+  * Micro-tasks: Implements LangChain Expression Language (LCEL) to pipe retrieved context directly into the Gemma LLM. It uses a custom prompt to ensure the model stays factual.
+
+B. API Layer (backend/main.py)
+------------------------------
+- Purpose: The gateway between your data and the web interfaces.
+- Micro-tasks:
+  1. /api/upload [POST]: Dedicated endpoint for Admin to ingest documents.
+  2. /api/chat [POST]: Public endpoint to query the Knowledge Base.
+  3. Static Serving: Dynamically mounts the frontend directories to handle the web UI.
+
+C. Administrative Portal (frontend/admin/)
+-----------------------------------------
+- Purpose: Management interface for the system owner.
+- Micro-tasks:
+  * Document Ingestion: A specialized file uploader that talks to `/api/upload`.
+  * Management Chat: Full chat interface to test the brain's knowledge immediately after training.
+- Implementation: Vanilla HTML5, modern CSS3 (Glassmorphism), and Vanilla JS (`admin_logic.js`).
+
+D. Public User Portal (frontend/user/)
+--------------------------------------
+- Purpose: Secure, query-only interface for end-users.
+- Micro-tasks:
+  * Read-only access: Users can only chat and retrieve information; they cannot modify or upload new documents.
+- Implementation: Lightweight Vanilla JS focused purely on performance and UX.
+
+3. DATA FLOW
+1. Admin uploads a PDF -> Backend saves to temp file -> Parsed into chunks -> Embedded into ChromaDB.
+2. User asks a question -> Backend retrieves top 4 most relevant chunks -> LLM processes context -> Answer streamed to UI.
